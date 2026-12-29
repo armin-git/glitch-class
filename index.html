@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GLITCH CLASS — Teach the AI & Watch It Try</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23234034'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%23f4d35e'/%3E%3Ccircle cx='13' cy='14.5' r='1.5' fill='%23234034'/%3E%3Ccircle cx='19' cy='14.5' r='1.5' fill='%23234034'/%3E%3C/svg%3E" />
+  <meta
+    name="description"
+    content="Teach Pip, a curious AI apprentice, something you know in plain words — then watch it take a live 3-part test based only on what you taught."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <script
+    defer
+    src="https://cdn.jsdelivr.net/npm/@pollinations/ui@0.1.0-alpha.70/dist/connect.js"
+  ></script>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">🎓</div>
+      <div>
+        <div class="brand-title">GLITCH CLASS</div>
+        <div class="brand-sub">teach pip · watch it try</div>
+      </div>
+    </div>
+
+    <div class="topbar-controls">
+      <label class="picker-pill">
+        <span class="dot-chalk"></span>
+        <select id="model-select" aria-label="Text model">
+          <option value="openai/gpt-6-luna">gpt-6-luna</option>
+          <option value="tencent/hy4-flash">hy4-flash</option>
+          <option value="deepseek/deepseek-v4.1-flash-1017">deepseek-v4.1-flash</option>
+        </select>
+      </label>
+      <div class="cost-pill" id="cost-text">0 calls · $0.0000</div>
+      <polli-connect
+        id="polli-connect"
+        app-key="pk_bz0rKSiNHFbEytc6"
+        models="text"
+        budget="1"
+        expiry="7"
+        permissions="profile,usage"
+        label="Connect Pollinations"
+      ></polli-connect>
+    </div>
+  </header>
+
+  <main class="room">
+    <div class="alert-bar" id="alert-bar" role="alert" hidden>
+      <span id="alert-text"></span>
+      <button type="button" class="alert-close" id="alert-close" aria-label="Dismiss error">×</button>
+    </div>
+
+    <div class="auth-banner" id="auth-banner">
+      <strong>Classroom ready.</strong> Connect Pollinations above (<code>text</code> only, <code>$1</code> safety cap) — Pip learns only from what you type, never personal info. (~<strong>$0.0006</strong> per lesson on quest credit.)
+    </div>
+
+    <!-- Topic Bar -->
+    <section class="topic-bar">
+      <div class="topic-row">
+        <input
+          type="text"
+          id="topic-input"
+          maxlength="90"
+          placeholder="What do you want to teach Pip today? (no real names needed!)"
+        />
+        <button type="button" class="btn-amber" id="start-btn">START LESSON</button>
+        <button type="button" class="btn-slate" id="exam-btn" disabled>TEST PIP →</button>
+      </div>
+      <div class="chip-strip" id="preset-strip"></div>
+    </section>
+
+    <section class="class-grid">
+      <!-- Left: Sunlit Chalkboard & Pip Dialogue -->
+      <div class="board-card">
+        <div class="pip-header">
+          <div class="pip-avatar" id="pip-avatar" aria-hidden="true">🤔</div>
+          <div>
+            <div class="pip-name">Pip <span class="mood-badge" id="mood-badge">Waiting</span></div>
+            <div class="pip-topic" id="pip-topic">Pick a topic above to begin teaching</div>
+          </div>
+          <div class="conf-wrap">
+            <span>Confidence</span>
+            <strong id="conf-val">0%</strong>
+          </div>
+        </div>
+
+        <div class="chat-feed" id="chat-feed">
+          <div class="msg-bubble pip">
+            “Hi teacher! Pick a knot, a game rule, a science fact, or a fun word from your town — I know <strong>zero</strong> about it until you explain!”
+          </div>
+        </div>
+
+        <form id="teach-form" class="teach-form">
+          <input
+            type="text"
+            id="teach-input"
+            maxlength="320"
+            placeholder="Explain a step, rule, or example in plain words..."
+            disabled
+          />
+          <button type="submit" class="btn-amber" id="send-btn" disabled>TEACH</button>
+        </form>
+      </div>
+
+      <!-- Right: Pip's Chalkboard Notebook & Exam Results -->
+      <aside class="side-stack">
+        <div class="note-card">
+          <div class="card-head">
+            <span>PIP'S NOTEBOOK</span>
+            <span class="mini-pill" id="note-count">0 notes</span>
+          </div>
+          <ul class="note-list" id="note-list">
+            <li class="empty-note">Pip hasn't written any notes yet.</li>
+          </ul>
+        </div>
+
+        <div class="exam-card" id="exam-card" hidden>
+          <div class="card-head">
+            <span>LIVE TEST RESULTS</span>
+            <span class="score-pill" id="exam-score">0%</span>
+          </div>
+          <p class="exam-verdict" id="exam-verdict"></p>
+          <div id="exam-items" class="exam-items"></div>
+          <div class="gap-box" id="exam-gap"></div>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-left">
+      <a href="https://pollinations.ai/?ref=badge" target="_blank" rel="noopener noreferrer">
+        <img src="https://raw.githubusercontent.com/pollinations/pollinations/main/packages/ui/src/brand/badge-made-with.svg" alt="Made with pollinations.ai" height="22" />
+      </a>
+      <span>Zero backend · Quest credit ready</span>
+    </div>
+    <div class="footer-right">
+      <a href="https://github.com/armin-git/glitch-class" target="_blank" rel="noopener noreferrer">Source</a>
+      <span>·</span>
+      <a href="https://github.com/pollinations/pollinations/issues/24039" target="_blank" rel="noopener noreferrer">Quest #24039</a>
+    </div>
+  </footer>
+
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>
