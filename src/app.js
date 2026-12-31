@@ -176,6 +176,7 @@ function init() {
     } finally {
       state.busy = false;
       els.sendBtn.disabled = false;
+      els.examBtn.disabled = state.notes.length === 0;
     }
   });
 
